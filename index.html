@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+
+  
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="tabs">
+      <button id="btn-raid" class="tab-btn active" onclick="switchTab('raid')">레이드 통계</button>
+      <button id="btn-growth" class="tab-btn" onclick="switchTab('growth')">유니온 멤버</button>
+    </div>
+    
+    <div style="display: flex; gap: 8px;">
+      <button class="btn-toggle" onclick="toggleTheme()">
+        <i id="theme-icon" class="fas fa-sun"></i>
+      </button>
+    </div>
+  </div>
+  
+  <div id="section-raid"><div id="raid-main-content">
+  <div id="raid-btn-group" class="raid-selector"></div>
+
+  <div id="raid-specific-content">
+    <div class="boss-grid" id="boss-container"></div>
+  
+    <div class="card">
+      <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom:15px; gap:10px; flex-wrap: wrap;">
+        <div style="display:flex; gap:8px;">
+          <button class="btn-sort" id="raid-sort-dmg" onclick="setRaidSort('dmg')">딜량순</button>
+          <button class="btn-sort" id="raid-sort-name" onclick="setRaidSort('name')">가나다순</button>
+          <button class="btn-sort" id="raid-sort-level" onclick="setRaidSort('level')">레벨순</button>
+          <button class="btn-sort" id="raid-sort-lastHit" onclick="setRaidSort('lastHit')">막타순</button>
+        </div>
+
+        <input type="search" id="raidSearchInput" placeholder="닉네임 검색" oninput="refreshRaidView()" 
+        style="padding:8px 12px; border-radius:8px; border:1px solid var(--border); width:200px; background:var(--card); color:var(--text);">
+      </div>
+
+      <div class="table-wrapper">
+        <table id="raid-ranking-table">
+          <thead>
+            <tr>
+              <th>순위</th>
+              <th style="text-align:left;">닉네임</th>
+              <th>레벨</th>
+              <th>참여</th>
+              <th>막타</th>
+              <th>총 딜량</th>
+              <th>기여도</th>
+              <th>상세 딜량</th>
+            </tr>
+          </thead>
+          <tbody id="raid-ranking-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="raid-detail-content" style="display:none;">
+  <div style="display:flex; justify-content:right; align-items:center; margin-bottom:15px;">
+    <button class="btn-toggle" onclick="closeRaidDetail()">목록으로</button>
+  </div>
+
+  <div id="detail-summary-area"></div>
+
+  <div class="card">
+    <div class="table-wrapper">
+      <div id="detail-table-container"></div>
+    </div>
+  </div>
+</div></div>
+  <div id="section-growth" style="display:none;"><div class="card" style="margin-bottom: 20px;">
+  <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom:10px;">
+    <h3 id="chart-title">유니온 멤버 레벨 성장</h3>
+    <button id="reset-btn" onclick="renderFullChart()" style="display:none; border:none; background:var(--accent); color:white; padding:5px 12px; border-radius:5px; cursor:pointer;">전체 보기</button>
+  </div>
+  <div id="member_growth_chart" style="height: 400px; width: 100%;"></div>
+</div>
+
+<div class="card">
+  <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom:20px; gap:10px; flex-wrap:wrap;">
+    
+    <div style="display:flex; gap:10px;">
+      <button class="btn-sort" id="btn-sort-no" onclick="setSort('no')">가입순</button>
+      <button class="btn-sort" id="btn-sort-name" onclick="setSort('name')">가나다순</button>
+      <button class="btn-sort" id="btn-sort-level" onclick="setSort('level')">레벨순</button>
+      <button class="btn-sort" id="btn-sort-growth" onclick="setSort('growth')">성장순</button>
+    </div>
+
+    <input type="search" id="searchInput" placeholder="닉네임 검색" 
+           oninput="filterAndRender()" 
+           style="padding:10px; border-radius:8px; border:1px solid var(--border); width:200px; background:var(--card); color:var(--text);">
+  </div>
+
+  <div class="table-wrapper">
+    <table style="width:100%; border-collapse:collapse;">
+      <thead><tr id="table-header"></tr></thead>
+      <tbody id="member-body"></tbody>
+    </table>
+  </div>
+</div></div>
+</div>
+
+
+
+
+
+<div id="member-detail-overlay" onclick="closeMemberDetail(event)">
+  <div class="member-modal-content" onclick="event.stopPropagation()">
+    <button onclick="document.getElementById('member-detail-overlay').style.display='none'" 
+            style="position:absolute; top:20px; right:20px; background:none; border:none; color:var(--text); font-size:24px; cursor:pointer;">&times;</button>
+    
+    <div id="m-detail-header" style="text-align:center; margin-bottom:30px;">
+      <h2 id="m-detail-name" style="font-size:42px; margin-bottom:10px; color:var(--accent);"></h2>
+      <div style="font-size:18px; color:var(--text-light);">
+        <span id="m-detail-level"></span> | <span id="m-detail-total-dmg" style="font-weight:bold; color:var(--text);"></span>
+      </div>
+    </div>
+
+    <div class="strike-log-container" id="m-strike-container"></div>
+
+    <div class="card" style="margin-top:30px;">
+      <h4 style="margin-bottom:15px;">역대 레이드 누적 딜량 추이</h4>
+      <div id="m-history-chart" style="width:100%; height:300px;"></div>
+    </div>
+  </div>
+</div>
+
+
+
+
+<div id="raid-total-content" style="display:none;">
+  
+
+<div id="section-raid-total" style="max-width: 1400px; margin: 0 auto; padding: 0 15px;">
+  <div class="card">
+    <h3 style="margin:0 0 15px 0;">역대 레이드 순위 히스토리</h3>
+    <div id="rank-history-timeline" class="timeline-container"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 15px 0;">회차별 멤버 딜량 추이</h3>
+    
+    <div id="total-member-dmg-chart" style="height: 450px; width: 100%;"></div>
+    
+    <div style="margin-top: 20px; border-top: 1px dashed var(--border); padding-top: 15px;">
+      <div style="font-size: 13px; color: #888; margin-bottom: 10px; text-align: center;">
+        <i class="fas fa-mouse-pointer"></i> 닉네임을 클릭하면 해당 멤버의 딜량 변화를 강조해서 볼 수 있습니다.
+      </div>
+      <div id="member-filter-container" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+        </div>
+    </div>
+  </div>
+</div>
+
+
+</div>
+
+<div id="member-detail-overlay" onclick="closeMemberDetail(event)">
+  <div class="member-modal-content" onclick="event.stopPropagation()">
+    </div>
+</div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
